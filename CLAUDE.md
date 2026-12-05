@@ -21,7 +21,7 @@ make debug-test      # run unit tests (Debug)
 make release-build   # configure + compile (Release)
 ```
 
-CMake is auto-detected from PATH and common Homebrew locations (`/opt/homebrew/bin`, `/usr/local/bin`).
+Requires CMake >= 3.16. CMake is auto-detected from PATH and common Homebrew locations (`/opt/homebrew/bin`, `/usr/local/bin`).
 
 ## Testing
 

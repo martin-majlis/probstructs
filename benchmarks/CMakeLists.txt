@@ -1,9 +1,6 @@
-cmake_minimum_required(VERSION 3.11...3.17)
+cmake_minimum_required(VERSION 3.16...3.31)
 
 include(FetchContent)
-if(${CMAKE_VERSION} VERSION_LESS 3.14)
-    include(cmake/add_FetchContent_MakeAvailable.cmake)
-endif()
 
 FetchContent_Declare(
     googlebenchmark
