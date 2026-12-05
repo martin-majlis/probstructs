@@ -3,7 +3,7 @@ Probabilistic Structures
 
 `ProbStructs` as easy to use C++ library with probabilistic structures.
 
-|build-status| |test-status| |benchmark-status| |docs| |github-stars-flat|
+|test-status| |benchmark-status| |docs| |github-stars-flat|
 
 Documentation
 -------------
@@ -120,10 +120,6 @@ See the `full benchmark documentation`_ for details on filtering, repeating
 runs, and comparing specific result files.
 
 .. _full benchmark documentation: https://probstructs.readthedocs.io/en/latest/benchmarks.html
-
-.. |build-status| image:: https://github.com/martin-majlis/probstructs/actions/workflows/build.yml/badge.svg
-    :alt: Build status
-    :target: https://github.com/martin-majlis/probstructs/actions/workflows/build.yml
 
 .. |test-status| image:: https://github.com/martin-majlis/probstructs/actions/workflows/test.yml/badge.svg
     :alt: Test status

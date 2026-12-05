@@ -25,7 +25,7 @@ CMake is auto-detected from PATH and common Homebrew locations (`/opt/homebrew/b
 
 ## Testing
 
-Unit tests use **Google Benchmark** (fetched via FetchContent at configure time):
+Unit tests use **GoogleTest** (fetched via FetchContent at configure time):
 
 ```bash
 make debug-test      # shortcut for the above
@@ -69,10 +69,10 @@ Result directories:
 
 ## CI
 
-Two workflows in `.github/workflows/`:
+Workflows in `.github/workflows/`:
 - `benchmark.yml` — benchmark regression check (Ubuntu only). Benchmarks run with `--benchmark_repetitions=3`. Two rules: fail if ≥2 benchmarks are >10% slower (per-benchmark), OR if the geomean regresses >5% (geomean). On pushes to `master` commits new results as the next baseline.
 - `test.yml` — unit tests on Linux/macOS/Windows.
-- `build.yml` — legacy build/artifact workflow using `nicledomaS/cmake_build_action`; tests are disabled there because `ci.yml` covers all platforms.
+- `dependabot-approve-updates.yml` — auto-approves/merges Dependabot patch/minor updates.
 
 ## Code conventions
 
