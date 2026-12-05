@@ -1,7 +1,6 @@
 # inspired by https://gitlab.com/CLIUtils/modern-cmake/-/tree/master/examples/extended-project
 
-# Works with 3.11 and tested through 3.17
-cmake_minimum_required(VERSION 3.11...3.17)
+cmake_minimum_required(VERSION 3.16...3.31)
 
 # Project name and a few useful settings. Other commands can pick up the results
 project("ProbStructs"
@@ -9,12 +8,7 @@ project("ProbStructs"
         DESCRIPTION "Library with probabilistic data structures"
         LANGUAGES CXX)
 
-# FetchContent added in CMake 3.11, downloads during the configure step
 include(FetchContent)
-# FetchContent_MakeAvailable was not added until CMake 3.14; use our shim
-if(${CMAKE_VERSION} VERSION_LESS 3.14)
-    include(cmake/add_FetchContent_MakeAvailable.cmake)
-endif()
 
 
 # The compiled library code is here
