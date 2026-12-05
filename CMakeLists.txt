@@ -17,20 +17,6 @@ if(${CMAKE_VERSION} VERSION_LESS 3.14)
 endif()
 
 
-# Accumulator library
-# This is header only, so could be replaced with git submodules or FetchContent
-# find_package(Boost REQUIRED)
-# Adds Boost::boost
-
-# Formatting library
-FetchContent_Declare(
-        fmtlib
-        GIT_REPOSITORY https://github.com/fmtlib/fmt.git
-        GIT_TAG        10.2.1
-)
-FetchContent_MakeAvailable(fmtlib)
-# Adds fmt::fmt
-
 # The compiled library code is here
 add_subdirectory(probstructs)
 

@@ -77,5 +77,5 @@ Workflows in `.github/workflows/`:
 ## Code conventions
 
 - C++17; use `uint32_t` (not `uint` — MSVC doesn't define `uint`)
-- Dependencies fetched via CMake FetchContent (fmtlib, googletest, googlebenchmark)
+- Dependencies fetched via CMake FetchContent (googletest, googlebenchmark)
 - No external runtime dependencies
