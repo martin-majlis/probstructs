@@ -75,7 +75,7 @@ Workflows in `.github/workflows/`:
 
 - `dependabot-approve-updates.yml` — auto-approves/merges Dependabot patch/minor updates.
 
-Both `test.yml` and `benchmark.yml` use read-only permissions and per-ref concurrency groups (in-progress runs are cancelled on PRs only, never on `master`). `benchmark.yml` gets `contents: write` only on push events, for the baseline commit.
+Both `test.yml` and `benchmark.yml` use read-only permissions and per-ref concurrency groups (in-progress runs are cancelled on PRs only, never on `master`). `benchmark.yml` job needs `contents: write` (static; GitHub does not allow expressions in `permissions`) to commit the baseline on `master`.
 
 ## Code conventions
 

@@ -18,8 +18,7 @@ jobs:
     name: Regression Check
     runs-on: ubuntu-latest
     permissions:
-      # write is only needed to push result files on master pushes
-      contents: ${{ github.event_name == 'push' && 'write' || 'read' }}
+      contents: write   # required to push result files on master
 
     steps:
       - uses: actions/checkout@v7
