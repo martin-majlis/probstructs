@@ -72,7 +72,10 @@ Result directories:
 Workflows in `.github/workflows/`:
 - `benchmark.yml` — benchmark regression check (Ubuntu only). Benchmarks run with `--benchmark_repetitions=3`. Two rules: fail if ≥2 benchmarks are >10% slower (per-benchmark), OR if the geomean regresses >5% (geomean). On pushes to `master` commits new results as the next baseline.
 - `test.yml` — unit tests on Linux/macOS/Windows.
+
 - `dependabot-approve-updates.yml` — auto-approves/merges Dependabot patch/minor updates.
+
+Both `test.yml` and `benchmark.yml` use read-only permissions and per-ref concurrency groups (in-progress runs are cancelled on PRs only, never on `master`). `benchmark.yml` gets `contents: write` only on push events, for the baseline commit.
 
 ## Code conventions
 
