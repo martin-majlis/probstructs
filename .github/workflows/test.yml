@@ -60,3 +60,10 @@ jobs:
       - name: Run tests with AddressSanitizer
         if: runner.os != 'Windows' || runner.arch == 'X64'
         run: ctest --test-dir _asan -C Debug --output-on-failure
+
+      - name: Check that `make test` detects AddressSanitizer
+        if: runner.os == 'Linux'
+        run: |
+          set -o pipefail
+          make test | tee make-test.log
+          grep -q 'AddressSanitizer: enabled' make-test.log
