@@ -150,8 +150,7 @@ namespace probstructs {
             size = std::log2(window) + 1;
             DEBUG("Window: " << window << "; Size: " << size);
 
-            counts = new float[size];
-            std::memset(counts, 0, sizeof(T) * size);
+            counts = new float[size]();
         }
 
         ~ExponentialHistorgram() {
@@ -166,7 +165,7 @@ namespace probstructs {
             last_tick = copy.last_tick;
             total = copy.total;
 
-            std::copy(&copy.counts[0],&copy.counts[copy.size], size);
+            std::copy(copy.counts, copy.counts + copy.size, counts);
 
         }
 
