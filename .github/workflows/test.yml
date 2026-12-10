@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
 
     steps:
       - uses: actions/checkout@v7
@@ -38,23 +38,34 @@ jobs:
         if: runner.os == 'Windows'
         run: ctest --test-dir _build -C Debug --output-on-failure
 
-  asan:
-    name: AddressSanitizer (Linux)
-    runs-on: ubuntu-latest
+      # AddressSanitizer runs only where the toolchain supports it:
+      # Linux and macOS on any hosted architecture, Windows on x64.
+      - name: Locate AddressSanitizer runtime (Windows)
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $cl = & $vswhere -latest -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\cl.exe' | Select-Object -Last 1
+          Split-Path $cl | Out-File -Append $env:GITHUB_PATH
 
-    steps:
-      - uses: actions/checkout@v7
+      - name: Configure with AddressSanitizer (Linux / macOS)
+        if: runner.os != 'Windows'
+        env:
+          CXXFLAGS: -fsanitize=address -fno-omit-frame-pointer
+          LDFLAGS: -fsanitize=address
+        run: cmake -S . -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -B _asan
 
-      - name: Configure
-        run: >
-          cmake -S . -B _build
-          -DCMAKE_BUILD_TYPE=Debug
-          -DBUILD_TESTING=ON
-          -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
-          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address"
+      # RelWithDebInfo: the MSVC Debug default /RTC1 is incompatible with ASan.
+      - name: Configure with AddressSanitizer (Windows)
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        env:
+          CXXFLAGS: /fsanitize=address
+        run: cmake -S . -DBUILD_TESTING=ON -B _asan
 
-      - name: Build
-        run: cmake --build _build
+      - name: Build with AddressSanitizer
+        if: runner.os != 'Windows' || runner.arch == 'X64'
+        run: cmake --build _asan --config RelWithDebInfo
 
-      - name: Run tests
-        run: ctest --test-dir _build --output-on-failure
+      - name: Run tests with AddressSanitizer
+        if: runner.os != 'Windows' || runner.arch == 'X64'
+        run: ctest --test-dir _asan -C RelWithDebInfo --output-on-failure
