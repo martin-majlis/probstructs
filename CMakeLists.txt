@@ -10,6 +10,11 @@ project("ProbStructs"
 
 include(FetchContent)
 
+# Must come before add_subdirectory so the flags apply to every target.
+if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+    include("${PROJECT_SOURCE_DIR}/cmake/AddressSanitizer.cmake")
+endif()
+
 
 # The compiled library code is here
 add_subdirectory(probstructs)

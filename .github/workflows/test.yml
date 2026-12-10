@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
 
     steps:
       - uses: actions/checkout@v7
@@ -37,3 +37,33 @@ jobs:
       - name: Run tests (Windows)
         if: runner.os == 'Windows'
         run: ctest --test-dir _build -C Debug --output-on-failure
+
+      # AddressSanitizer runs only where the toolchain supports it:
+      # Linux and macOS on any hosted architecture, Windows on x64.
+      - name: Locate AddressSanitizer runtime (Windows)
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $cl = & $vswhere -latest -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\cl.exe' | Select-Object -Last 1
+          Split-Path $cl | Out-File -Append $env:GITHUB_PATH
+
+      # ON, not AUTO: CI must fail rather than silently skip the sanitizer.
+      - name: Configure with AddressSanitizer
+        if: runner.os != 'Windows' || runner.arch == 'X64'
+        run: cmake -S . -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPROBSTRUCTS_ASAN=ON -B _asan
+
+      - name: Build with AddressSanitizer
+        if: runner.os != 'Windows' || runner.arch == 'X64'
+        run: cmake --build _asan
+
+      - name: Run tests with AddressSanitizer
+        if: runner.os != 'Windows' || runner.arch == 'X64'
+        run: ctest --test-dir _asan -C Debug --output-on-failure
+
+      - name: Check that `make test` detects AddressSanitizer
+        if: runner.os == 'Linux'
+        run: |
+          set -o pipefail
+          make test | tee make-test.log
+          grep -q 'AddressSanitizer: enabled' make-test.log

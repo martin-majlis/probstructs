@@ -34,6 +34,7 @@
 # Build folders
 _debug/*
 _release/*
+_test/*
 _bench/*
 
 # Local benchmark results (CI results in benchmark_results/ci/ are committed)
