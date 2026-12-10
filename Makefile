@@ -13,6 +13,13 @@ endif
 # sudo aptitude install doxygen graphviz
 # pip3 install breathe sphinx_rtd_theme
 
+# Unit tests, with AddressSanitizer where this machine can run it.
+test:
+	$(CMAKE) -S . -DCMAKE_BUILD_TYPE=Debug -DPROBSTRUCTS_ASAN=AUTO -B _test
+	$(CMAKE) --build _test
+	_test/tests/probstructs_test
+
+
 _debug: debug-configure
 
 debug-configure:
@@ -49,8 +56,10 @@ docs-build: _docs
 	$(CMAKE) --build _docs --target Sphinx
 
 
+.PHONY: test clean
+
 clean:
-	rm -rf _debug _release _bench _docs
+	rm -rf _debug _release _test _bench _docs
 
 
 _bench: bench-configure

@@ -18,6 +18,7 @@ Source lives in `probstructs/probstructs.h`. Tests are in `tests/`. Benchmarks a
 ```bash
 make debug-build     # configure + compile (Debug)
 make debug-test      # run unit tests (Debug)
+make test            # unit tests (Debug), with AddressSanitizer where it can run
 make release-build   # configure + compile (Release)
 ```
 

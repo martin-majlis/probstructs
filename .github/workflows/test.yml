@@ -48,24 +48,15 @@ jobs:
           $cl = & $vswhere -latest -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\cl.exe' | Select-Object -Last 1
           Split-Path $cl | Out-File -Append $env:GITHUB_PATH
 
-      - name: Configure with AddressSanitizer (Linux / macOS)
-        if: runner.os != 'Windows'
-        env:
-          CXXFLAGS: -fsanitize=address -fno-omit-frame-pointer
-          LDFLAGS: -fsanitize=address
-        run: cmake -S . -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -B _asan
-
-      # RelWithDebInfo: the MSVC Debug default /RTC1 is incompatible with ASan.
-      - name: Configure with AddressSanitizer (Windows)
-        if: runner.os == 'Windows' && runner.arch == 'X64'
-        env:
-          CXXFLAGS: /fsanitize=address
-        run: cmake -S . -DBUILD_TESTING=ON -B _asan
+      # ON, not AUTO: CI must fail rather than silently skip the sanitizer.
+      - name: Configure with AddressSanitizer
+        if: runner.os != 'Windows' || runner.arch == 'X64'
+        run: cmake -S . -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPROBSTRUCTS_ASAN=ON -B _asan
 
       - name: Build with AddressSanitizer
         if: runner.os != 'Windows' || runner.arch == 'X64'
-        run: cmake --build _asan --config RelWithDebInfo
+        run: cmake --build _asan
 
       - name: Run tests with AddressSanitizer
         if: runner.os != 'Windows' || runner.arch == 'X64'
-        run: ctest --test-dir _asan -C RelWithDebInfo --output-on-failure
+        run: ctest --test-dir _asan -C Debug --output-on-failure
