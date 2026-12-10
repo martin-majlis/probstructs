@@ -426,6 +426,13 @@ TEST(ExponentialHistogramTest, Expire8SizeLargeJump) {
     EXPECT_EQ(0, eh.get(9, ts));
 }
 
+TEST(ExponentialHistogramTest, WideCounterType) {
+    ExponentialHistorgram<uint64_t> eh(1 << 20);
+
+    eh.inc(0, 1);
+    EXPECT_EQ(1u, eh.get(1 << 20, 0));
+}
+
 TEST(ExponentialCountMinSketchTest, Simple) {
     ExponentialCountMinSketch<int> sketch(100, 4, 8);
 
