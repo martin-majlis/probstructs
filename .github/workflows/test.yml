@@ -37,3 +37,24 @@ jobs:
       - name: Run tests (Windows)
         if: runner.os == 'Windows'
         run: ctest --test-dir _build -C Debug --output-on-failure
+
+  asan:
+    name: AddressSanitizer (Linux)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure
+        run: >
+          cmake -S . -B _build
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON
+          -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address"
+
+      - name: Build
+        run: cmake --build _build
+
+      - name: Run tests
+        run: ctest --test-dir _build --output-on-failure
