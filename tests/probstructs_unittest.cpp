@@ -426,6 +426,57 @@ TEST(ExponentialHistogramTest, Expire8SizeLargeJump) {
     EXPECT_EQ(0, eh.get(9, ts));
 }
 
+// Leave non-zero bytes in a heap block of the size the histogram will request.
+void DirtyHeap(uint32_t floats) {
+    float* volatile block = new float[floats];
+    for (uint32_t i = 0; i < floats; ++i) {
+        block[i] = 1000.0f;
+    }
+    delete[] block;
+}
+
+TEST(ExponentialHistogramTest, NarrowCounterTypeStartsZeroed) {
+    // window 2^20 => 21 buckets
+    DirtyHeap(21);
+    ExponentialHistorgram<uint8_t> eh(1 << 20);
+
+    eh.inc(0, 1);
+    EXPECT_EQ(1, eh.get(1 << 20, 0));
+}
+
+TEST(ExponentialHistogramTest, WideCounterType) {
+    ExponentialHistorgram<uint64_t> eh(1 << 20);
+
+    eh.inc(0, 1);
+    EXPECT_EQ(1u, eh.get(1 << 20, 0));
+}
+
+TEST(ExponentialHistogramTest, CopyConstructorIsIndependent) {
+    ExponentialHistorgram<int> original(8);
+    original.inc(0, 3);
+
+    ExponentialHistorgram<int> copy(original);
+    EXPECT_EQ(3, copy.get(8, 0));
+
+    original.inc(0, 2);
+    copy.inc(0, 1);
+    EXPECT_EQ(5, original.get(8, 0));
+    EXPECT_EQ(4, copy.get(8, 0));
+}
+
+TEST(ExponentialHistogramTest, CopyAssignmentIsIndependent) {
+    ExponentialHistorgram<int> original(8);
+    original.inc(0, 3);
+
+    ExponentialHistorgram<int> copy(2);
+    copy = original;
+    EXPECT_EQ(3, copy.get(8, 0));
+
+    original.inc(0, 2);
+    EXPECT_EQ(5, original.get(8, 0));
+    EXPECT_EQ(3, copy.get(8, 0));
+}
+
 TEST(ExponentialCountMinSketchTest, Simple) {
     ExponentialCountMinSketch<int> sketch(100, 4, 8);
 
